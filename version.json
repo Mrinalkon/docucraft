@@ -1,1 +1,1 @@
-{"build": 184, "minSupported": 1, "notes": "Fix: coordinate mismatch, disable old editor, single toolbar"}
+{"build": 185, "minSupported": 1, "notes": "Fix canvas deletion bug"}
