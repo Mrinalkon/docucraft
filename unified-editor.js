@@ -1,1 +1,1121 @@
-var UEditor=function(){"use strict";var t=null,e=null,n=null,i=null,o={x:0,y:0,zoom:1},r={type:"blank",background:null,width:595,height:842,pages:1,currentPage:1,name:"Untitled",format:"PDF"},a=[],l=null,h=1,c=0,f=new Map,u=null,d={dist:0,zoom:1},s={x:0,y:0,camX:0,camY:0},g={x:0,y:0,objX:0,objY:0},x={corner:null,x:0,y:0,objW:0,objH:0,objX:0,objY:0},m={angle:0,objRot:0,cx:0,cy:0},y=0,w="select",p={color:"#141413",fontSize:20,strokeWidth:3,fontFamily:"Georgia, serif",fill:!1},v=[],b=-1;function k(t,e){return{x:t/o.zoom+o.x,y:e/o.zoom+o.y}}function z(){return c++,"obj_"+Date.now()+"_"+c}function j(t,e){var n={id:z(),type:t,x:e.x||100,y:e.y||100,width:e.width||200,height:e.height||50,rotation:e.rotation||0,zIndex:h++,text:e.text||"",fontSize:e.fontSize||p.fontSize,fontFamily:e.fontFamily||p.fontFamily,color:e.color||p.color,bold:e.bold||!1,src:e.src||null,imgEl:e.imgEl||null,shape:e.shape||"rect",filled:void 0!==e.filled?e.filled:p.fill,strokeWidth:e.strokeWidth||p.strokeWidth,points:e.points||null};return a.push(n),l=n.id,M(),D(),n}function M(){(v=v.slice(0,b+1)).push(JSON.stringify(a.map(function(t){var e={};for(var n in t)"imgEl"!==n&&(e[n]=t[n]);return e}))),v.length>50&&v.shift(),b=v.length-1}function E(t){var e=JSON.parse(t),n={};a.forEach(function(t){t.imgEl&&(n[t.id]=t.imgEl)}),a=e.map(function(t){return n[t.id]?t.imgEl=n[t.id]:"image"===t.type&&t.src&&!t.imgEl&&P(t),t}),l=null,D()}function P(t){var e=new Image;e.onload=function(){t.imgEl=e,D()},e.src=t.src}function I(t,e,n){if(!n.rotation)return{x:t,y:e};var i=n.x+n.width/2,o=n.y+n.height/2,r=t-i,a=e-o,l=-n.rotation*Math.PI/180,h=Math.cos(l),c=Math.sin(l);return{x:i+r*h-a*c,y:o+r*c+a*h}}function S(){return a.find(function(t){return t.id===l})||null}function T(t){o.zoom;return{nw:{x:t.x,y:t.y},ne:{x:t.x+t.width,y:t.y},sw:{x:t.x,y:t.y+t.height},se:{x:t.x+t.width,y:t.y+t.height},n:{x:t.x+t.width/2,y:t.y},s:{x:t.x+t.width/2,y:t.y+t.height},w:{x:t.x,y:t.y+t.height/2},e:{x:t.x+t.width,y:t.y+t.height/2},rot:{x:t.x+t.width/2,y:t.y-30/o.zoom}}}function D(){i&&cancelAnimationFrame(i),i=requestAnimationFrame(_)}function _(){if(e&&t){var n=t.width,i=t.height,h=window.devicePixelRatio||1;if(e.setTransform(1,0,0,1,0,0),e.fillStyle="#e8eaed",e.fillRect(0,0,n,i),e.setTransform(o.zoom*h,0,0,o.zoom*h,-o.x*o.zoom*h,-o.y*o.zoom*h),e.fillStyle="#ffffff",e.strokeStyle="#d1d5db",e.lineWidth=1/o.zoom,e.fillRect(0,0,r.width,r.height),e.strokeRect(0,0,r.width,r.height),r.background)try{e.drawImage(r.background,0,0,r.width,r.height)}catch(t){}if(a.slice().sort(function(t,e){return t.zIndex-e.zIndex}).forEach(function(t){R(t)}),l){var c=S();c&&function(t){var n=o.zoom;if(e.save(),t.rotation){var i=t.x+t.width/2,r=t.y+t.height/2;e.translate(i,r),e.rotate(t.rotation*Math.PI/180),e.translate(-i,-r)}e.strokeStyle="#2563eb",e.lineWidth=2/n,e.setLineDash([6/n,4/n]),e.strokeRect(t.x,t.y,t.width,t.height),e.setLineDash([]);var a=T(t),l=8/n;e.fillStyle="#2563eb",e.strokeStyle="#ffffff",e.lineWidth=2/n,["nw","ne","sw","se"].forEach(function(t){var n=a[t];e.fillRect(n.x-l/2,n.y-l/2,l,l),e.strokeRect(n.x-l/2,n.y-l/2,l,l)}),e.fillStyle="#93c5fd",["n","s","w","e"].forEach(function(t){var n=a[t];e.fillRect(n.x-l/3,n.y-l/3,2*l/3,2*l/3)}),e.fillStyle="#f59e0b",e.strokeStyle="#ffffff",e.beginPath(),e.arc(a.rot.x,a.rot.y,9/n,0,2*Math.PI),e.fill(),e.stroke(),e.strokeStyle="#f59e0b",e.lineWidth=2/n,e.beginPath(),e.moveTo(a.n.x,a.n.y),e.lineTo(a.rot.x,a.rot.y),e.stroke(),e.restore()}(c)}}}function R(t){if(e.save(),t.rotation){var n=t.x+t.width/2,i=t.y+t.height/2;e.translate(n,i),e.rotate(t.rotation*Math.PI/180),e.translate(-n,-i)}switch(t.type){case"text":!function(t){e.font=(t.bold?"700 ":"")+t.fontSize+"px "+t.fontFamily,e.fillStyle=t.color,e.textBaseline="top";for(var n=(t.text||"").split(" "),i=[],o="",r=t.width,a=0;a<n.length;a++){var l=o?o+" "+n[a]:n[a];e.measureText(l).width>r&&o?(i.push(o),o=n[a]):o=l}o&&i.push(o);var h=1.3*t.fontSize,c=Math.max(t.height,i.length*h+8);c!==t.height&&(t.height=c);i.forEach(function(n,i){e.fillText(n,t.x+4,t.y+4+i*h)})}(t);break;case"image":!function(t){if(t.imgEl&&t.imgEl.complete&&t.imgEl.naturalWidth>0)try{e.drawImage(t.imgEl,t.x,t.y,t.width,t.height)}catch(t){}else t.src&&(t.imgEl||P(t),e.fillStyle="#f1f5f9",e.fillRect(t.x,t.y,t.width,t.height),e.strokeStyle="#cbd5e1",e.lineWidth=1,e.strokeRect(t.x,t.y,t.width,t.height),e.fillStyle="#94a3b8",e.font="14px sans-serif",e.textAlign="center",e.fillText("Loading...",t.x+t.width/2,t.y+t.height/2),e.textAlign="left")}(t);break;case"shape":!function(t){e.strokeStyle=t.color,e.lineWidth=t.strokeWidth,e.fillStyle=t.filled?t.color:"transparent";var n=t.x,i=t.y,o=t.width,r=t.height;switch(t.shape){case"rect":t.filled&&e.fillRect(n,i,o,r),e.strokeRect(n,i,o,r);break;case"circle":e.beginPath(),e.ellipse(n+o/2,i+r/2,o/2,r/2,0,0,2*Math.PI),t.filled&&e.fill(),e.stroke();break;case"triangle":e.beginPath(),e.moveTo(n+o/2,i),e.lineTo(n+o,i+r),e.lineTo(n,i+r),e.closePath(),t.filled&&e.fill(),e.stroke();break;case"line":e.beginPath(),e.moveTo(n,i+r/2),e.lineTo(n+o,i+r/2),e.stroke();break;case"arrow":var a=i+r/2;e.beginPath(),e.moveTo(n,a),e.lineTo(n+o-12,a),e.stroke(),e.beginPath(),e.moveTo(n+o,a),e.lineTo(n+o-12,a-7),e.lineTo(n+o-12,a+7),e.closePath(),e.fillStyle=t.color,e.fill()}}(t);break;case"drawing":!function(t){if(!t.points||t.points.length<2)return;e.strokeStyle=t.color,e.lineWidth=t.strokeWidth,e.lineCap="round",e.lineJoin="round",e.beginPath(),e.moveTo(t.points[0],t.points[1]);for(var n=2;n<t.points.length;n+=2)e.lineTo(t.points[n],t.points[n+1]);e.stroke()}(t)}e.restore()}function W(e){e.preventDefault();var n=t.getBoundingClientRect(),i=window.devicePixelRatio||1;f.clear();for(var r=0;r<e.touches.length;r++){var h=e.touches[r],c=(h.clientX-n.left)*i,v=(h.clientY-n.top)*i;f.set(h.identifier,{x:c,y:v})}if(2===e.touches.length){u="pinch";var b=f.values().next().value,z=Array.from(f.values())[1];d.dist=Math.hypot(b.x-z.x,b.y-z.y),d.zoom=o.zoom,d.dist<10&&(d.dist=10)}else if(1===e.touches.length){var M=e.touches[0],E=(M.clientX-n.left)*i,P=(M.clientY-n.top)*i,_=k(E,P),R=Date.now();if(R-y<300)return L(),void(y=0);y=R;var W=function(t,e){var n=S();if(!n)return null;var i=T(n),r=16/o.zoom;if(Math.hypot(t-i.rot.x,e-i.rot.y)<r)return"rot";for(var a=["nw","ne","sw","se"],l=0;l<a.length;l++){var h=i[a[l]];if(Math.abs(t-h.x)<r&&Math.abs(e-h.y)<r)return a[l]}for(var c=["n","s","w","e"],f=0;f<c.length;f++){var u=i[c[f]];if(Math.abs(t-u.x)<r&&Math.abs(e-u.y)<r)return c[f]}return null}(_.x,_.y);if(W){var X=S();return void("rot"===W?(u="rotate",m.angle=Math.atan2(_.y-(X.y+X.height/2),_.x-(X.x+X.width/2)),m.objRot=X.rotation||0,m.cx=X.x+X.width/2,m.cy=X.y+X.height/2):(u="resize",x.corner=W,x.x=_.x,x.y=_.y,x.objW=X.width,x.objH=X.height,x.objX=X.x,x.objY=X.y))}var Y=function(t,e){for(var n=a.slice().sort(function(t,e){return e.zIndex-t.zIndex}),i=0;i<n.length;i++){var o=n[i],r=I(t,e,o);if(r.x>=o.x&&r.x<=o.x+o.width&&r.y>=o.y&&r.y<=o.y+o.height)return o}return null}(_.x,_.y);Y?(l=Y.id,u="drag",g.x=_.x,g.y=_.y,g.objX=Y.x,g.objY=Y.y,D(),O(Y)):(l=null,D(),O(null),o.zoom>1.05?(u="pan",s.x=E,s.y=P,s.camX=o.x,s.camY=o.y):(u=null,function(t,e){switch(w){case"text":var n=j("text",{x:t,y:e,width:200,height:36,text:"Double-tap to edit"});setTimeout(function(){F(n.id)},100);break;case"shape":j("shape",{x:t-50,y:e-40,width:100,height:80,shape:p.shape||"rect",filled:p.fill});break;case"draw":window.__currentDrawing=j("drawing",{x:t,y:e,width:1,height:1,points:[t,e]}),l=null;break;case"image":window.__ueInsertImage&&window.__ueInsertImage()}}(_.x,_.y)))}}function X(e){e.preventDefault();var n=t.getBoundingClientRect(),i=window.devicePixelRatio||1;if("pinch"===u&&2===e.touches.length){for(var r=[],a=0;a<e.touches.length;a++){var l=e.touches[a];r.push({x:(l.clientX-n.left)*i,y:(l.clientY-n.top)*i})}var h=Math.hypot(r[0].x-r[1].x,r[0].y-r[1].y);if(d.dist>0){var c=h/d.dist;o.zoom=Math.min(8,Math.max(.3,d.zoom*c)),D()}}else if("pan"===u&&1===e.touches.length){var f=e.touches[0],y=(f.clientX-n.left)*i,p=(f.clientY-n.top)*i;o.x=s.camX-(y-s.x)/o.zoom,o.y=s.camY-(p-s.y)/o.zoom,D()}else if("drag"===u&&1===e.touches.length){var v=e.touches[0],b=k((v.clientX-n.left)*i,(v.clientY-n.top)*i),z=S();z&&(z.x=g.objX+(b.x-g.x),z.y=g.objY+(b.y-g.y),D())}else if("resize"===u&&1===e.touches.length){var j=e.touches[0],M=k((j.clientX-n.left)*i,(j.clientY-n.top)*i),E=S();if(E){var P=M.x-x.x,I=M.y-x.y,T=x.corner;"se"===T?(E.width=Math.max(20,x.objW+P),E.height=Math.max(20,x.objH+I)):"sw"===T?(E.width=Math.max(20,x.objW-P),E.height=Math.max(20,x.objH+I),E.x=x.objX+P):"ne"===T?(E.width=Math.max(20,x.objW+P),E.height=Math.max(20,x.objH-I),E.y=x.objY+I):"nw"===T?(E.width=Math.max(20,x.objW-P),E.height=Math.max(20,x.objH-I),E.x=x.objX+P,E.y=x.objY+I):"e"===T?E.width=Math.max(20,x.objW+P):"w"===T?(E.width=Math.max(20,x.objW-P),E.x=x.objX+P):"s"===T?E.height=Math.max(20,x.objH+I):"n"===T&&(E.height=Math.max(20,x.objH-I),E.y=x.objY+I),D()}}else if("rotate"===u&&1===e.touches.length){var _=e.touches[0],R=k((_.clientX-n.left)*i,(_.clientY-n.top)*i),W=S();if(W){var X=180*(Math.atan2(R.y-m.cy,R.x-m.cx)-m.angle)/Math.PI;W.rotation=Math.round(m.objRot+X),D()}}else if("draw"===w&&1===e.touches.length){var Y=e.touches[0],F=k((Y.clientX-n.left)*i,(Y.clientY-n.top)*i);if(window.__currentDrawing){window.__currentDrawing.points.push(F.x,F.y);var L=window.__currentDrawing,C=Math.min.apply(null,L.points.filter(function(t,e){return e%2==0})),H=Math.min.apply(null,L.points.filter(function(t,e){return e%2==1})),A=Math.max.apply(null,L.points.filter(function(t,e){return e%2==0})),O=Math.max.apply(null,L.points.filter(function(t,e){return e%2==1}));L.x=C,L.y=H,L.width=A-C,L.height=O-H,D()}}}function Y(e){if(e.preventDefault(),"pinch"===u&&e.touches.length<2&&(u=null,o.zoom<.5&&C(1)),"drag"!==u&&"resize"!==u&&"rotate"!==u||M(),"draw"===w&&window.__currentDrawing){if(window.__currentDrawing.points.length>=4)M();else{var n=a.indexOf(window.__currentDrawing);n>=0&&a.splice(n,1)}window.__currentDrawing=null}if(0===e.touches.length&&(u=null),1===e.touches.length&&o.zoom>1.05){var i=t.getBoundingClientRect(),r=window.devicePixelRatio||1,l=e.touches[0];u="pan",s.x=(l.clientX-i.left)*r,s.y=(l.clientY-i.top)*r,s.camX=o.x,s.camY=o.y}}function F(t){var e=a.find(function(e){return e.id===t});if(e){var n=prompt("Edit text:",e.text);null!==n&&n.trim()&&(e.text=n.trim(),M(),D())}}function L(){C(1),o.x=0,o.y=0,D()}function C(t){var e=o.zoom,n=performance.now();requestAnimationFrame(function i(r){var a=Math.min(1,(r-n)/200),l=1-Math.pow(1-a,3);o.zoom=e+(t-e)*l,D(),a<1&&requestAnimationFrame(i)})}function H(){if(n&&t){var e=n.clientWidth,i=n.clientHeight;e>0&&r.width>0&&(o.zoom=.95*Math.min(e/r.width,i/r.height),o.x=0,o.y=0,D())}}function A(t,n){var i=document.createElement("canvas");i.width=2*r.width,i.height=2*r.height;var o=i.getContext("2d");if(o.scale(2,2),o.fillStyle="#ffffff",o.fillRect(0,0,r.width,r.height),r.background)try{o.drawImage(r.background,0,0,r.width,r.height)}catch(t){}return a.slice().sort(function(t,e){return t.zIndex-e.zIndex}).forEach(function(t){var n=e;e=o,R(t),e=n}),i.toDataURL(t||"image/jpeg",n||.92)}function O(t){window.__ueToolbarUpdate&&window.__ueToolbarUpdate(t,w)}function U(){if(n&&t){var e=window.devicePixelRatio||1,i=n.clientWidth,o=n.clientHeight;t.width=i*e,t.height=o*e,t.style.width=i+"px",t.style.height=o+"px",D()}}return{init:function(i){return!!(n=i)&&((t=n.querySelector("canvas"))||((t=document.createElement("canvas")).style.touchAction="none",t.style.display="block",n.appendChild(t)),e=t.getContext("2d"),n&&(n.addEventListener("touchstart",W,{passive:!1}),n.addEventListener("touchmove",X,{passive:!1}),n.addEventListener("touchend",Y,{passive:!1}),n.addEventListener("touchcancel",Y,{passive:!1})),U(),setTimeout(H,100),window.addEventListener("resize",function(){setTimeout(U,100)}),!0)},destroy:function(){i&&cancelAnimationFrame(i),n&&(n.removeEventListener("touchstart",W),n.removeEventListener("touchmove",X),n.removeEventListener("touchend",Y)),a=[],l=null,v=[],b=-1},loadPDF:function(t,e){r.type="pdf",r.name=e||"Document.pdf",r.format="PDF",window.pdfjsLib&&window.pdfjsLib.getDocument({data:t.slice(0)}).promise.then(function(t){return r.pages=t.numPages,r.currentPage=1,t.getPage(1)}).then(function(t){var e=t.getViewport({scale:2}),n=document.createElement("canvas");n.width=e.width,n.height=e.height;var i=n.getContext("2d");return t.render({canvasContext:i,viewport:e}).promise.then(function(){r.background=n,r.width=e.width/2,r.height=e.height/2,H(),D()})}).catch(function(t){console.warn("PDF load error:",t)})},loadImage:function(t,e){r.type="image",r.name=e||"Image",r.format=(e||"").split(".").pop().toUpperCase()||"IMG";var n=new Image;n.onload=function(){r.background=n,r.width=n.naturalWidth,r.height=n.naturalHeight,H(),D()},n.src=t},loadBlank:function(t){r.type="blank",r.name="Untitled",r.format="BLANK",r.background=null,"a4"===t?(r.width=595,r.height=842):"letter"===t?(r.width=612,r.height=792):"square"===t?(r.width=600,r.height=600):(r.width=595,r.height=842),H(),D()},addObject:j,deleteObject:function(t){var e=a.findIndex(function(e){return e.id===t});e>=0&&(a.splice(e,1),l===t&&(l=null),M(),D())},duplicateObject:function(t){var e=a.find(function(e){return e.id===t});if(e){var n=JSON.parse(JSON.stringify(e));n.id=z(),n.x+=20,n.y+=20,n.zIndex=h++,e.imgEl&&(n.imgEl=e.imgEl),a.push(n),l=n.id,M(),D()}},bringToFront:function(t){var e=a.find(function(e){return e.id===t});e&&(e.zIndex=h++,D())},sendToBack:function(t){var e=a.find(function(e){return e.id===t});e&&(e.zIndex=0,a.forEach(function(t){t!==e&&t.zIndex<=0&&t.zIndex--}),D())},editText:F,getSelected:S,getObjects:function(){return a},setTool:function(t){w=t,l=null,O(null),D()},setToolState:function(t,e){p[t]=e},getTool:function(){return w},resetCamera:L,fitToScreen:H,getZoom:function(){return o.zoom},undo:function(){b>0&&(b--,E(v[b]))},redo:function(){b<v.length-1&&(b++,E(v[b]))},canUndo:function(){return b>0},canRedo:function(){return b<v.length-1},exportToImage:A,exportToPDF:async function(){if(!window.PDFLib)return null;var{PDFDocument:t}=PDFLib,e=await t.create(),n=e.addPage([r.width,r.height]),i=A("image/jpeg",.95),o=await e.embedJpg(i);return n.drawImage(o,{x:0,y:0,width:r.width,height:r.height}),await e.save()},getDocInfo:function(){return{type:r.type,name:r.name,format:r.format,pages:r.pages,currentPage:r.currentPage}}}}();
+// ============================================================================
+// UNIFIED DOCUMENT EDITOR — Single canvas for PDF, Image, and Blank documents
+// Replaces both the old Editor page and the Whiteboard page.
+// Phase 1-2: Canvas Engine + Object System
+// ============================================================================
+
+var UEditor = (function() {
+  'use strict';
+
+  // ---- Private state ----
+  var canvas = null;
+  var ctx = null;
+  var container = null;
+  var rafId = null;
+  var isRunning = false;
+
+  // Camera / Viewport
+  var camera = { x: 0, y: 0, zoom: 1 };
+
+  // Document
+  var doc = {
+    type: 'blank',          // 'pdf' | 'image' | 'blank'
+    background: null,       // Image or Canvas element for background
+    width: 595,             // Document width (A4 default)
+    height: 842,
+    pages: 1,
+    currentPage: 1,
+    name: 'Untitled',
+    format: 'PDF',
+  };
+
+  // Objects on canvas
+  var objects = [];
+  var selectedId = null;
+  var nextZ = 1;
+  var objectIdCounter = 0;
+
+  // Gesture state
+  var pointers = new Map();
+  var gesture = null; // 'pinch' | 'pan' | 'drag' | 'resize' | 'rotate' | null
+  var pinchStart = { dist: 0, zoom: 1 };
+  var panStart = { x: 0, y: 0, camX: 0, camY: 0 };
+  var dragStart = { x: 0, y: 0, objX: 0, objY: 0 };
+  var resizeStart = { corner: null, x: 0, y: 0, objW: 0, objH: 0, objX: 0, objY: 0 };
+  var rotateStart = { angle: 0, objRot: 0, cx: 0, cy: 0 };
+  var lastTapTime = 0;
+
+  // Tool state
+  var currentTool = 'select';
+  var toolState = {
+    color: '#141413',
+    fontSize: 20,
+    strokeWidth: 3,
+    fontFamily: 'Georgia, serif',
+    fill: false,
+  };
+
+  // History (undo/redo)
+  var history = [];
+  var historyIndex = -1;
+  var maxHistory = 50;
+
+  // ---- Coordinate transforms ----
+  function docToScreen(dx, dy) {
+    return {
+      x: (dx - camera.x) * camera.zoom,
+      y: (dy - camera.y) * camera.zoom
+    };
+  }
+
+  function screenToDoc(sx, sy) {
+    return {
+      x: sx / camera.zoom + camera.x,
+      y: sy / camera.zoom + camera.y
+    };
+  }
+
+  // ---- Object creation ----
+  function createId() {
+    objectIdCounter++;
+    return 'obj_' + Date.now() + '_' + objectIdCounter;
+  }
+
+  function addObject(type, props) {
+    var obj = {
+      id: createId(),
+      type: type,
+      x: props.x || 100,
+      y: props.y || 100,
+      width: props.width || 200,
+      height: props.height || 50,
+      rotation: props.rotation || 0,
+      zIndex: nextZ++,
+      // Type-specific
+      text: props.text || '',
+      fontSize: props.fontSize || toolState.fontSize,
+      fontFamily: props.fontFamily || toolState.fontFamily,
+      color: props.color || toolState.color,
+      bold: props.bold || false,
+      src: props.src || null,        // for images
+      imgEl: props.imgEl || null,    // cached Image element
+      shape: props.shape || 'rect',  // rect/circle/triangle/line/arrow
+      filled: props.filled !== undefined ? props.filled : toolState.fill,
+      strokeWidth: props.strokeWidth || toolState.strokeWidth,
+      points: props.points || null,  // for drawings
+    };
+    objects.push(obj);
+    selectedId = obj.id;
+    pushHistory();
+    scheduleRender();
+    return obj;
+  }
+
+  function deleteObject(id) {
+    var idx = objects.findIndex(function(o) { return o.id === id; });
+    if (idx >= 0) {
+      objects.splice(idx, 1);
+      if (selectedId === id) selectedId = null;
+      pushHistory();
+      scheduleRender();
+    }
+  }
+
+  function duplicateObject(id) {
+    var src = objects.find(function(o) { return o.id === id; });
+    if (!src) return;
+    var copy = JSON.parse(JSON.stringify(src));
+    copy.id = createId();
+    copy.x += 20;
+    copy.y += 20;
+    copy.zIndex = nextZ++;
+    if (src.imgEl) copy.imgEl = src.imgEl; // Keep cached element
+    objects.push(copy);
+    selectedId = copy.id;
+    pushHistory();
+    scheduleRender();
+  }
+
+  function bringToFront(id) {
+    var obj = objects.find(function(o) { return o.id === id; });
+    if (obj) { obj.zIndex = nextZ++; scheduleRender(); }
+  }
+
+  function sendToBack(id) {
+    var obj = objects.find(function(o) { return o.id === id; });
+    if (obj) { obj.zIndex = 0; objects.forEach(function(o) { if (o !== obj && o.zIndex <= 0) o.zIndex--; }); scheduleRender(); }
+  }
+
+  // ---- History (undo/redo) ----
+  function snapshot() {
+    return JSON.stringify(objects.map(function(o) {
+      var c = {};
+      for (var k in o) {
+        if (k !== 'imgEl') c[k] = o[k];
+      }
+      return c;
+    }));
+  }
+
+  function pushHistory() {
+    // Remove future states
+    history = history.slice(0, historyIndex + 1);
+    history.push(snapshot());
+    if (history.length > maxHistory) history.shift();
+    historyIndex = history.length - 1;
+  }
+
+  function undo() {
+    if (historyIndex > 0) {
+      historyIndex--;
+      restoreState(history[historyIndex]);
+    }
+  }
+
+  function redo() {
+    if (historyIndex < history.length - 1) {
+      historyIndex++;
+      restoreState(history[historyIndex]);
+    }
+  }
+
+  function restoreState(snap) {
+    var arr = JSON.parse(snap);
+    // Preserve cached image elements
+    var imgMap = {};
+    objects.forEach(function(o) { if (o.imgEl) imgMap[o.id] = o.imgEl; });
+    objects = arr.map(function(o) {
+      if (imgMap[o.id]) o.imgEl = imgMap[o.id];
+      else if (o.type === 'image' && o.src && !o.imgEl) {
+        loadImgFor(o);
+      }
+      return o;
+    });
+    selectedId = null;
+    scheduleRender();
+  }
+
+  function loadImgFor(obj) {
+    var img = new Image();
+    img.onload = function() { obj.imgEl = img; scheduleRender(); };
+    img.src = obj.src;
+  }
+
+  // ---- Hit testing ----
+  function getObjectAt(docX, docY) {
+    // Sort by zIndex descending (top-most first)
+    var sorted = objects.slice().sort(function(a, b) { return b.zIndex - a.zIndex; });
+    for (var i = 0; i < sorted.length; i++) {
+      var o = sorted[i];
+      // Check if point is within object bounds (accounting for rotation)
+      var lp = inverseRotate(docX, docY, o);
+      if (lp.x >= o.x && lp.x <= o.x + o.width && lp.y >= o.y && lp.y <= o.y + o.height) {
+        return o;
+      }
+    }
+    return null;
+  }
+
+  function inverseRotate(px, py, obj) {
+    if (!obj.rotation) return { x: px, y: py };
+    var cx = obj.x + obj.width / 2;
+    var cy = obj.y + obj.height / 2;
+    var dx = px - cx;
+    var dy = py - cy;
+    var rad = -obj.rotation * Math.PI / 180;
+    var cos = Math.cos(rad);
+    var sin = Math.sin(rad);
+    return {
+      x: cx + dx * cos - dy * sin,
+      y: cy + dx * sin + dy * cos
+    };
+  }
+
+  function getSelected() {
+    return objects.find(function(o) { return o.id === selectedId; }) || null;
+  }
+
+  // ---- Selection handles ----
+  function getHandlePositions(obj) {
+    var hw = 10 / camera.zoom; // handle size in doc space
+    return {
+      nw: { x: obj.x, y: obj.y },
+      ne: { x: obj.x + obj.width, y: obj.y },
+      sw: { x: obj.x, y: obj.y + obj.height },
+      se: { x: obj.x + obj.width, y: obj.y + obj.height },
+      n:  { x: obj.x + obj.width / 2, y: obj.y },
+      s:  { x: obj.x + obj.width / 2, y: obj.y + obj.height },
+      w:  { x: obj.x, y: obj.y + obj.height / 2 },
+      e:  { x: obj.x + obj.width, y: obj.y + obj.height / 2 },
+      rot: { x: obj.x + obj.width / 2, y: obj.y - 30 / camera.zoom },
+    };
+  }
+
+  function getHandleAt(docX, docY) {
+    var sel = getSelected();
+    if (!sel) return null;
+    var handles = getHandlePositions(sel);
+    var tol = 16 / camera.zoom;
+    // Check rotation handle first
+    if (Math.hypot(docX - handles.rot.x, docY - handles.rot.y) < tol) return 'rot';
+    // Check corners
+    var corners = ['nw', 'ne', 'sw', 'se'];
+    for (var i = 0; i < corners.length; i++) {
+      var h = handles[corners[i]];
+      if (Math.abs(docX - h.x) < tol && Math.abs(docY - h.y) < tol) return corners[i];
+    }
+    // Check edges
+    var edges = ['n', 's', 'w', 'e'];
+    for (var j = 0; j < edges.length; j++) {
+      var eh = handles[edges[j]];
+      if (Math.abs(docX - eh.x) < tol && Math.abs(docY - eh.y) < tol) return edges[j];
+    }
+    return null;
+  }
+
+  // ---- Rendering ----
+  function scheduleRender() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(render);
+  }
+
+  function render() {
+    if (!ctx || !canvas) return;
+
+    var w = canvas.width;
+    var h = canvas.height;
+    var dpr = window.devicePixelRatio || 1;
+
+    // Clear
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#e8eaed';
+    ctx.fillRect(0, 0, w, h);
+
+    // Apply camera transform
+    ctx.setTransform(
+      camera.zoom * dpr, 0, 0,
+      camera.zoom * dpr,
+      -camera.x * camera.zoom * dpr,
+      -camera.y * camera.zoom * dpr
+    );
+
+    // Draw document background (white page)
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#d1d5db';
+    ctx.lineWidth = 1 / camera.zoom;
+    ctx.fillRect(0, 0, doc.width, doc.height);
+    ctx.strokeRect(0, 0, doc.width, doc.height);
+
+    // Draw background content (PDF page or image)
+    if (doc.background) {
+      try {
+        ctx.drawImage(doc.background, 0, 0, doc.width, doc.height);
+      } catch (e) { /* background not ready */ }
+    }
+
+    // Draw objects (sorted by zIndex)
+    var sorted = objects.slice().sort(function(a, b) { return a.zIndex - b.zIndex; });
+    sorted.forEach(function(obj) { renderObject(obj); });
+
+    // Draw selection UI
+    if (selectedId) {
+      var sel = getSelected();
+      if (sel) renderSelection(sel);
+    }
+  }
+
+  function renderObject(obj) {
+    ctx.save();
+
+    // Apply rotation around object center
+    if (obj.rotation) {
+      var cx = obj.x + obj.width / 2;
+      var cy = obj.y + obj.height / 2;
+      ctx.translate(cx, cy);
+      ctx.rotate(obj.rotation * Math.PI / 180);
+      ctx.translate(-cx, -cy);
+    }
+
+    switch (obj.type) {
+      case 'text':
+        renderText(obj);
+        break;
+      case 'image':
+        renderImage(obj);
+        break;
+      case 'shape':
+        renderShape(obj);
+        break;
+      case 'drawing':
+        renderDrawing(obj);
+        break;
+    }
+
+    ctx.restore();
+  }
+
+  function renderText(obj) {
+    ctx.font = (obj.bold ? '700 ' : '') + obj.fontSize + 'px ' + obj.fontFamily;
+    ctx.fillStyle = obj.color;
+    ctx.textBaseline = 'top';
+
+    // Word wrap
+    var words = (obj.text || '').split(' ');
+    var lines = [];
+    var currentLine = '';
+    var maxWidth = obj.width;
+
+    for (var i = 0; i < words.length; i++) {
+      var test = currentLine ? currentLine + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = words[i];
+      } else {
+        currentLine = test;
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+
+    // Auto-height based on lines
+    var lineHeight = obj.fontSize * 1.3;
+    var newHeight = Math.max(obj.height, lines.length * lineHeight + 8);
+    if (newHeight !== obj.height) {
+      obj.height = newHeight;
+    }
+
+    lines.forEach(function(line, idx) {
+      ctx.fillText(line, obj.x + 4, obj.y + 4 + idx * lineHeight);
+    });
+  }
+
+  function renderImage(obj) {
+    if (obj.imgEl && obj.imgEl.complete && obj.imgEl.naturalWidth > 0) {
+      try {
+        ctx.drawImage(obj.imgEl, obj.x, obj.y, obj.width, obj.height);
+      } catch (e) { /* image not ready */ }
+    } else if (obj.src) {
+      // Try to load
+      if (!obj.imgEl) loadImgFor(obj);
+      // Draw placeholder
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(obj.x, obj.y, obj.width, obj.height);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Loading...', obj.x + obj.width / 2, obj.y + obj.height / 2);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  function renderShape(obj) {
+    ctx.strokeStyle = obj.color;
+    ctx.lineWidth = obj.strokeWidth;
+    ctx.fillStyle = obj.filled ? obj.color : 'transparent';
+
+    var x = obj.x, y = obj.y, w = obj.width, h = obj.height;
+
+    switch (obj.shape) {
+      case 'rect':
+        if (obj.filled) ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+        break;
+      case 'circle':
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+        if (obj.filled) ctx.fill();
+        ctx.stroke();
+        break;
+      case 'triangle':
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+        if (obj.filled) ctx.fill();
+        ctx.stroke();
+        break;
+      case 'line':
+        ctx.beginPath();
+        ctx.moveTo(x, y + h / 2);
+        ctx.lineTo(x + w, y + h / 2);
+        ctx.stroke();
+        break;
+      case 'arrow':
+        var midY = y + h / 2;
+        ctx.beginPath();
+        ctx.moveTo(x, midY);
+        ctx.lineTo(x + w - 12, midY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + w, midY);
+        ctx.lineTo(x + w - 12, midY - 7);
+        ctx.lineTo(x + w - 12, midY + 7);
+        ctx.closePath();
+        ctx.fillStyle = obj.color;
+        ctx.fill();
+        break;
+    }
+  }
+
+  function renderDrawing(obj) {
+    if (!obj.points || obj.points.length < 2) return;
+    ctx.strokeStyle = obj.color;
+    ctx.lineWidth = obj.strokeWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(obj.points[0], obj.points[1]);
+    for (var i = 2; i < obj.points.length; i += 2) {
+      ctx.lineTo(obj.points[i], obj.points[i + 1]);
+    }
+    ctx.stroke();
+  }
+
+  function renderSelection(obj) {
+    var z = camera.zoom;
+    ctx.save();
+
+    // Apply same rotation as object
+    if (obj.rotation) {
+      var cx = obj.x + obj.width / 2;
+      var cy = obj.y + obj.height / 2;
+      ctx.translate(cx, cy);
+      ctx.rotate(obj.rotation * Math.PI / 180);
+      ctx.translate(-cx, -cy);
+    }
+
+    // Dashed border
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2 / z;
+    ctx.setLineDash([6 / z, 4 / z]);
+    ctx.strokeRect(obj.x, obj.y, obj.width, obj.height);
+    ctx.setLineDash([]);
+
+    // Corner handles
+    var handles = getHandlePositions(obj);
+    var hs = 8 / z; // handle size
+
+    // Corner handles (blue squares)
+    ctx.fillStyle = '#2563eb';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2 / z;
+    ['nw', 'ne', 'sw', 'se'].forEach(function(k) {
+      var h = handles[k];
+      ctx.fillRect(h.x - hs / 2, h.y - hs / 2, hs, hs);
+      ctx.strokeRect(h.x - hs / 2, h.y - hs / 2, hs, hs);
+    });
+
+    // Edge handles (smaller)
+    ctx.fillStyle = '#93c5fd';
+    ['n', 's', 'w', 'e'].forEach(function(k) {
+      var h = handles[k];
+      ctx.fillRect(h.x - hs / 3, h.y - hs / 3, hs * 2 / 3, hs * 2 / 3);
+    });
+
+    // Rotation handle (orange circle above)
+    ctx.fillStyle = '#f59e0b';
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(handles.rot.x, handles.rot.y, 9 / z, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rotation stem
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2 / z;
+    ctx.beginPath();
+    ctx.moveTo(handles.n.x, handles.n.y);
+    ctx.lineTo(handles.rot.x, handles.rot.y);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ---- Gesture handling ----
+  function setupGestures() {
+    if (!container) return;
+
+    container.addEventListener('touchstart', onTouchStart, { passive: false });
+    container.addEventListener('touchmove', onTouchMove, { passive: false });
+    container.addEventListener('touchend', onTouchEnd, { passive: false });
+    container.addEventListener('touchcancel', onTouchEnd, { passive: false });
+  }
+
+  function onTouchStart(e) {
+    e.preventDefault();
+    var rect = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+
+    // Track pointers
+    pointers.clear();
+    for (var i = 0; i < e.touches.length; i++) {
+      var t = e.touches[i];
+      var sx = (t.clientX - rect.left) * dpr;
+      var sy = (t.clientY - rect.top) * dpr;
+      pointers.set(t.identifier, { x: sx, y: sy });
+    }
+
+    if (e.touches.length === 2) {
+      // PINCH START
+      gesture = 'pinch';
+      var p0 = pointers.values().next().value;
+      var p1 = Array.from(pointers.values())[1];
+      pinchStart.dist = Math.hypot(p0.x - p1.x, p0.y - p1.y);
+      pinchStart.zoom = camera.zoom;
+      if (pinchStart.dist < 10) pinchStart.dist = 10;
+
+    } else if (e.touches.length === 1) {
+      var touch = e.touches[0];
+      var sx2 = (touch.clientX - rect.left) * dpr;
+      var sy2 = (touch.clientY - rect.top) * dpr;
+      var docPt = screenToDoc(sx2, sy2);
+
+      // Check for double-tap (reset zoom)
+      var now = Date.now();
+      if (now - lastTapTime < 300) {
+        resetCamera();
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+
+      // Check if touching a handle of selected object
+      var handle = getHandleAt(docPt.x, docPt.y);
+      if (handle) {
+        var sel = getSelected();
+        if (handle === 'rot') {
+          gesture = 'rotate';
+          rotateStart.angle = Math.atan2(docPt.y - (sel.y + sel.height / 2), docPt.x - (sel.x + sel.width / 2));
+          rotateStart.objRot = sel.rotation || 0;
+          rotateStart.cx = sel.x + sel.width / 2;
+          rotateStart.cy = sel.y + sel.height / 2;
+        } else {
+          gesture = 'resize';
+          resizeStart.corner = handle;
+          resizeStart.x = docPt.x;
+          resizeStart.y = docPt.y;
+          resizeStart.objW = sel.width;
+          resizeStart.objH = sel.height;
+          resizeStart.objX = sel.x;
+          resizeStart.objY = sel.y;
+        }
+        return;
+      }
+
+      // Check if touching an object
+      var hit = getObjectAt(docPt.x, docPt.y);
+      if (hit) {
+        selectedId = hit.id;
+        gesture = 'drag';
+        dragStart.x = docPt.x;
+        dragStart.y = docPt.y;
+        dragStart.objX = hit.x;
+        dragStart.objY = hit.y;
+        scheduleRender();
+        updateToolbarFor(hit);
+      } else {
+        // Tap on empty space
+        selectedId = null;
+        scheduleRender();
+        updateToolbarFor(null);
+
+        // If zoomed in, start panning
+        if (camera.zoom > 1.05) {
+          gesture = 'pan';
+          panStart.x = sx2;
+          panStart.y = sy2;
+          panStart.camX = camera.x;
+          panStart.camY = camera.y;
+        } else {
+          gesture = null;
+          // Handle tool actions (place text, start drawing, etc.)
+          handleToolTap(docPt.x, docPt.y);
+        }
+      }
+    }
+  }
+
+  function onTouchMove(e) {
+    e.preventDefault();
+    var rect = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+
+    if (gesture === 'pinch' && e.touches.length === 2) {
+      // PINCH: zoom
+      var pts = [];
+      for (var i = 0; i < e.touches.length; i++) {
+        var t = e.touches[i];
+        pts.push({
+          x: (t.clientX - rect.left) * dpr,
+          y: (t.clientY - rect.top) * dpr
+        });
+      }
+      var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchStart.dist > 0) {
+        var ratio = dist / pinchStart.dist;
+        camera.zoom = Math.min(8, Math.max(0.3, pinchStart.zoom * ratio));
+        scheduleRender();
+      }
+
+    } else if (gesture === 'pan' && e.touches.length === 1) {
+      // PAN: move camera
+      var touch = e.touches[0];
+      var sx = (touch.clientX - rect.left) * dpr;
+      var sy = (touch.clientY - rect.top) * dpr;
+      camera.x = panStart.camX - (sx - panStart.x) / camera.zoom;
+      camera.y = panStart.camY - (sy - panStart.y) / camera.zoom;
+      scheduleRender();
+
+    } else if (gesture === 'drag' && e.touches.length === 1) {
+      // DRAG: move object
+      var touch2 = e.touches[0];
+      var sx2 = (touch2.clientX - rect.left) * dpr;
+      var sy2 = (touch2.clientY - rect.top) * dpr;
+      var docPt = screenToDoc(sx2, sy2);
+      var sel = getSelected();
+      if (sel) {
+        sel.x = dragStart.objX + (docPt.x - dragStart.x);
+        sel.y = dragStart.objY + (docPt.y - dragStart.y);
+        scheduleRender();
+      }
+
+    } else if (gesture === 'resize' && e.touches.length === 1) {
+      // RESIZE: adjust object dimensions
+      var touch3 = e.touches[0];
+      var sx3 = (touch3.clientX - rect.left) * dpr;
+      var sy3 = (touch3.clientY - rect.top) * dpr;
+      var docPt3 = screenToDoc(sx3, sy3);
+      var sel3 = getSelected();
+      if (sel3) {
+        var dx = docPt3.x - resizeStart.x;
+        var dy = docPt3.y - resizeStart.y;
+        var corner = resizeStart.corner;
+
+        if (corner === 'se') {
+          sel3.width = Math.max(20, resizeStart.objW + dx);
+          sel3.height = Math.max(20, resizeStart.objH + dy);
+        } else if (corner === 'sw') {
+          sel3.width = Math.max(20, resizeStart.objW - dx);
+          sel3.height = Math.max(20, resizeStart.objH + dy);
+          sel3.x = resizeStart.objX + dx;
+        } else if (corner === 'ne') {
+          sel3.width = Math.max(20, resizeStart.objW + dx);
+          sel3.height = Math.max(20, resizeStart.objH - dy);
+          sel3.y = resizeStart.objY + dy;
+        } else if (corner === 'nw') {
+          sel3.width = Math.max(20, resizeStart.objW - dx);
+          sel3.height = Math.max(20, resizeStart.objH - dy);
+          sel3.x = resizeStart.objX + dx;
+          sel3.y = resizeStart.objY + dy;
+        } else if (corner === 'e') {
+          sel3.width = Math.max(20, resizeStart.objW + dx);
+        } else if (corner === 'w') {
+          sel3.width = Math.max(20, resizeStart.objW - dx);
+          sel3.x = resizeStart.objX + dx;
+        } else if (corner === 's') {
+          sel3.height = Math.max(20, resizeStart.objH + dy);
+        } else if (corner === 'n') {
+          sel3.height = Math.max(20, resizeStart.objH - dy);
+          sel3.y = resizeStart.objY + dy;
+        }
+        scheduleRender();
+      }
+
+    } else if (gesture === 'rotate' && e.touches.length === 1) {
+      // ROTATE: rotate object
+      var touch4 = e.touches[0];
+      var sx4 = (touch4.clientX - rect.left) * dpr;
+      var sy4 = (touch4.clientY - rect.top) * dpr;
+      var docPt4 = screenToDoc(sx4, sy4);
+      var sel4 = getSelected();
+      if (sel4) {
+        var ang = Math.atan2(docPt4.y - rotateStart.cy, docPt4.x - rotateStart.cx);
+        var delta = (ang - rotateStart.angle) * 180 / Math.PI;
+        sel4.rotation = Math.round(rotateStart.objRot + delta);
+        scheduleRender();
+      }
+
+    } else if (currentTool === 'draw' && e.touches.length === 1) {
+      // DRAWING: add points to current drawing
+      var touch5 = e.touches[0];
+      var sx5 = (touch5.clientX - rect.left) * dpr;
+      var sy5 = (touch5.clientY - rect.top) * dpr;
+      var docPt5 = screenToDoc(sx5, sy5);
+      if (window.__currentDrawing) {
+        window.__currentDrawing.points.push(docPt5.x, docPt5.y);
+        // Update bounds
+        var d = window.__currentDrawing;
+        var minX = Math.min.apply(null, d.points.filter(function(_, i) { return i % 2 === 0; }));
+        var minY = Math.min.apply(null, d.points.filter(function(_, i) { return i % 2 === 1; }));
+        var maxX = Math.max.apply(null, d.points.filter(function(_, i) { return i % 2 === 0; }));
+        var maxY = Math.max.apply(null, d.points.filter(function(_, i) { return i % 2 === 1; }));
+        d.x = minX; d.y = minY;
+        d.width = maxX - minX; d.height = maxY - minY;
+        scheduleRender();
+      }
+    }
+  }
+
+  function onTouchEnd(e) {
+    e.preventDefault();
+
+    if (gesture === 'pinch' && e.touches.length < 2) {
+      gesture = null;
+      // Snap back if zoomed out too far
+      if (camera.zoom < 0.5) {
+        animateZoom(1);
+      }
+    }
+
+    if (gesture === 'drag' || gesture === 'resize' || gesture === 'rotate') {
+      pushHistory();
+    }
+
+    if (currentTool === 'draw' && window.__currentDrawing) {
+      // Finish drawing
+      if (window.__currentDrawing.points.length >= 4) {
+        pushHistory();
+      } else {
+        // Remove tiny accidental marks
+        var idx = objects.indexOf(window.__currentDrawing);
+        if (idx >= 0) objects.splice(idx, 1);
+      }
+      window.__currentDrawing = null;
+    }
+
+    if (e.touches.length === 0) {
+      gesture = null;
+    }
+
+    // If one finger remains after pinch, switch to pan
+    if (e.touches.length === 1 && camera.zoom > 1.05) {
+      var rect = canvas.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      var t = e.touches[0];
+      gesture = 'pan';
+      panStart.x = (t.clientX - rect.left) * dpr;
+      panStart.y = (t.clientY - rect.top) * dpr;
+      panStart.camX = camera.x;
+      panStart.camY = camera.y;
+    }
+  }
+
+  // ---- Tool handling ----
+  function handleToolTap(docX, docY) {
+    switch (currentTool) {
+      case 'text':
+        var obj = addObject('text', {
+          x: docX, y: docY,
+          width: 200, height: 36,
+          text: 'Double-tap to edit',
+        });
+        // Trigger text editing via prompt
+        setTimeout(function() {
+          editText(obj.id);
+        }, 100);
+        break;
+
+      case 'shape':
+        addObject('shape', {
+          x: docX - 50, y: docY - 40,
+          width: 100, height: 80,
+          shape: toolState.shape || 'rect',
+          filled: toolState.fill,
+        });
+        break;
+
+      case 'draw':
+        // Start a new drawing
+        window.__currentDrawing = addObject('drawing', {
+          x: docX, y: docY,
+          width: 1, height: 1,
+          points: [docX, docY],
+        });
+        selectedId = null; // Don't show selection while drawing
+        break;
+
+      case 'image':
+        // Trigger image picker
+        if (window.__ueInsertImage) window.__ueInsertImage();
+        break;
+    }
+  }
+
+  function editText(id) {
+    var obj = objects.find(function(o) { return o.id === id; });
+    if (!obj) return;
+
+    // Use a simple prompt for now (will replace with proper dialog)
+    var newText = prompt('Edit text:', obj.text);
+    if (newText !== null && newText.trim()) {
+      obj.text = newText.trim();
+      pushHistory();
+      scheduleRender();
+    }
+  }
+
+  // ---- Camera controls ----
+  function resetCamera() {
+    animateZoom(1);
+    camera.x = 0;
+    camera.y = 0;
+    scheduleRender();
+  }
+
+  function animateZoom(target) {
+    var start = camera.zoom;
+    var startTime = performance.now();
+    var duration = 200;
+
+    function step(now) {
+      var t = Math.min(1, (now - startTime) / duration);
+      var eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+      camera.zoom = start + (target - start) * eased;
+      scheduleRender();
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function fitToScreen() {
+    if (!container || !canvas) return;
+    var cw = container.clientWidth;
+    var ch = container.clientHeight;
+    if (cw > 0 && doc.width > 0) {
+      camera.zoom = Math.min(cw / doc.width, ch / doc.height) * 0.95;
+      camera.x = 0;
+      camera.y = 0;
+      scheduleRender();
+    }
+  }
+
+  // ---- File loading ----
+  function loadPDF(pdfBytes, name) {
+    doc.type = 'pdf';
+    doc.name = name || 'Document.pdf';
+    doc.format = 'PDF';
+
+    if (window.pdfjsLib) {
+      var loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+      loadingTask.promise.then(function(pdf) {
+        doc.pages = pdf.numPages;
+        doc.currentPage = 1;
+        return pdf.getPage(1);
+      }).then(function(page) {
+        var viewport = page.getViewport({ scale: 2 });
+        var offCanvas = document.createElement('canvas');
+        offCanvas.width = viewport.width;
+        offCanvas.height = viewport.height;
+        var offCtx = offCanvas.getContext('2d');
+        return page.render({ canvasContext: offCtx, viewport: viewport }).promise.then(function() {
+          doc.background = offCanvas;
+          doc.width = viewport.width / 2;
+          doc.height = viewport.height / 2;
+          fitToScreen();
+          scheduleRender();
+        });
+      }).catch(function(err) {
+        console.warn('PDF load error:', err);
+      });
+    }
+  }
+
+  function loadImage(src, name) {
+    doc.type = 'image';
+    doc.name = name || 'Image';
+    doc.format = (name || '').split('.').pop().toUpperCase() || 'IMG';
+
+    var img = new Image();
+    img.onload = function() {
+      doc.background = img;
+      doc.width = img.naturalWidth;
+      doc.height = img.naturalHeight;
+      fitToScreen();
+      scheduleRender();
+    };
+    img.src = src;
+  }
+
+  function loadBlank(pageType) {
+    doc.type = 'blank';
+    doc.name = 'Untitled';
+    doc.format = 'BLANK';
+    doc.background = null;
+
+    if (pageType === 'a4') {
+      doc.width = 595; doc.height = 842;
+    } else if (pageType === 'letter') {
+      doc.width = 612; doc.height = 792;
+    } else if (pageType === 'square') {
+      doc.width = 600; doc.height = 600;
+    } else {
+      doc.width = 595; doc.height = 842;
+    }
+    fitToScreen();
+    scheduleRender();
+  }
+
+  // ---- Export ----
+  function exportToImage(mime, quality) {
+    var offCanvas = document.createElement('canvas');
+    offCanvas.width = doc.width * 2;
+    offCanvas.height = doc.height * 2;
+    var offCtx = offCanvas.getContext('2d');
+    offCtx.scale(2, 2);
+
+    // White background
+    offCtx.fillStyle = '#ffffff';
+    offCtx.fillRect(0, 0, doc.width, doc.height);
+
+    // Draw background
+    if (doc.background) {
+      try { offCtx.drawImage(doc.background, 0, 0, doc.width, doc.height); } catch(e) {}
+    }
+
+    // Draw objects
+    var sorted = objects.slice().sort(function(a, b) { return a.zIndex - b.zIndex; });
+    sorted.forEach(function(obj) {
+      // Reuse renderObject but on the offscreen context
+      var oldCtx = ctx;
+      ctx = offCtx;
+      renderObject(obj);
+      ctx = oldCtx;
+    });
+
+    return offCanvas.toDataURL(mime || 'image/jpeg', quality || 0.92);
+  }
+
+  async function exportToPDF() {
+    if (!window.PDFLib) return null;
+    var { PDFDocument } = PDFLib;
+    var pdfDoc = await PDFDocument.create();
+    var page = pdfDoc.addPage([doc.width, doc.height]);
+
+    // Render everything to image first
+    var dataUrl = exportToImage('image/jpeg', 0.95);
+    var jpgImage = await pdfDoc.embedJpg(dataUrl);
+    page.drawImage(jpgImage, { x: 0, y: 0, width: doc.width, height: doc.height });
+
+    var bytes = await pdfDoc.save();
+    return bytes;
+  }
+
+  // ---- Toolbar integration ----
+  function updateToolbarFor(obj) {
+    // This will be connected to the DOM toolbar
+    if (window.__ueToolbarUpdate) {
+      window.__ueToolbarUpdate(obj, currentTool);
+    }
+  }
+
+  function setTool(tool) {
+    currentTool = tool;
+    selectedId = null;
+    if (tool === 'select') {
+      // No special setup
+    }
+    updateToolbarFor(null);
+    scheduleRender();
+  }
+
+  function setToolState(key, value) {
+    toolState[key] = value;
+  }
+
+  // ---- Resize handling ----
+  function resize() {
+    if (!container || !canvas) return;
+    var dpr = window.devicePixelRatio || 1;
+    var w = container.clientWidth;
+    var h = container.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    scheduleRender();
+  }
+
+  // ---- Initialize ----
+  function init(containerEl) {
+    container = containerEl;
+    if (!container) return false;
+
+    // Create canvas if not exists
+    canvas = container.querySelector('canvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.style.touchAction = 'none';
+      canvas.style.display = 'block';
+      container.appendChild(canvas);
+    }
+    ctx = canvas.getContext('2d');
+
+    setupGestures();
+    resize();
+
+    // Initial fit
+    setTimeout(fitToScreen, 100);
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+      setTimeout(resize, 100);
+    });
+
+    isRunning = true;
+    return true;
+  }
+
+  function destroy() {
+    isRunning = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (container) {
+      container.removeEventListener('touchstart', onTouchStart);
+      container.removeEventListener('touchmove', onTouchMove);
+      container.removeEventListener('touchend', onTouchEnd);
+    }
+    objects = [];
+    selectedId = null;
+    history = [];
+    historyIndex = -1;
+  }
+
+  // ---- Public API ----
+  return {
+    init: init,
+    destroy: destroy,
+    // Document
+    loadPDF: loadPDF,
+    loadImage: loadImage,
+    loadBlank: loadBlank,
+    // Objects
+    addObject: addObject,
+    deleteObject: deleteObject,
+    duplicateObject: duplicateObject,
+    bringToFront: bringToFront,
+    sendToBack: sendToBack,
+    editText: editText,
+    getSelected: getSelected,
+    getObjects: function() { return objects; },
+    // Tools
+    setTool: setTool,
+    setToolState: setToolState,
+    getTool: function() { return currentTool; },
+    // Camera
+    resetCamera: resetCamera,
+    fitToScreen: fitToScreen,
+    getZoom: function() { return camera.zoom; },
+    // History
+    undo: undo,
+    redo: redo,
+    canUndo: function() { return historyIndex > 0; },
+    canRedo: function() { return historyIndex < history.length - 1; },
+    // Export
+    exportToImage: exportToImage,
+    exportToPDF: exportToPDF,
+    // State
+    getDocInfo: function() { return { type: doc.type, name: doc.name, format: doc.format, pages: doc.pages, currentPage: doc.currentPage }; },
+  };
+})();
