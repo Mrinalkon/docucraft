@@ -1,1 +1,1 @@
-{"build": 183, "minSupported": 1, "notes": "Rich toolbar + text dialog + undo + colour strip"}
+{"build": 184, "minSupported": 1, "notes": "Fix: coordinate mismatch, disable old editor, single toolbar"}
